@@ -16,9 +16,9 @@ $$\text{Score}(x) = \frac{1}{768} \sum_{i=1}^{768} (z_i - \hat{z}_i)^2$$
 Where $z = E(x)$ and $\hat{z} = D(E(x))$.
 
 ## Implementation Details
-- Encoder: `vit_b_16` (Frozen)
-- Decoder: 2-layer Linear Bottleneck (1024 hidden units, 0.3 Dropout)
-- Training: ChestMNIST (Radiographs), 10 Epochs, Adam Optimizer (LR: 1e-4)
+- **Encoder:** `vit_b_16` (Frozen)
+- **Decoder:** 2-layer Linear Bottleneck (1024 hidden units, 0.3 Dropout)
+- **Training:** ChestMNIST (Radiographs), 10 Epochs, Adam Optimizer (LR: 1e-4)
 
 ## Validation Results (Captured March 31, 2026)
 | Dataset Category | Mean MSE Score | System Verdict |
@@ -27,12 +27,7 @@ Where $z = E(x)$ and $\hat{z} = D(E(x))$.
 | Blood Cell (OOD) | 0.281774 | REJECTED |
 | Gaussian Noise | 0.189520 | REJECTED |
 
-## CLI Usage
-To run a diagnostic test on a specific image, use the main.py script:
-
-```bash
-# Test a valid Chest X-ray
-python main.py --image test_samples/chest_sample.png
-
-# Test a Blood cell anomaly
-python main.py --image test_samples/blood_sample.png
+## Setup and Usage
+1. **Install Dependencies:**
+   ```bash
+   pip install -r requirements.txt
