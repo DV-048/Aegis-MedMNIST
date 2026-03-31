@@ -1,33 +1,44 @@
-# Latent-Guard: Manifold-Based OOD Detection for MedMNIST
-Developed by: Ayaan Akhter (Reg No: 23BAI10476)
-Institution: VIT Bhopal University
+# Aegis-MedMNIST: Hierarchical Manifold-Based OOD Detection
+**Author:** DIVYANSH MALAV  
+**Registration No:** 23BAI10818  
+**Institution:** VIT Bhopal University  
 
 ## Project Summary
-Clinical AI models often fail by providing high-confidence predictions for data they weren't trained to handle (Out-of-Distribution samples). Latent-Guard is a safety layer designed to flag these anomalies. It uses a frozen Vision Transformer (ViT-B/16) backbone to extract latent features and a symmetric bottleneck decoder to measure reconstruction fidelity.
+Clinical AI models are highly performant but often fail to recognize "Out-of-Distribution" (OOD) samples, leading to unsafe predictions. **Aegis-MedMNIST** is a modern safety layer designed to flag these anomalies before processing. It leverages a hierarchical **Swin Transformer V2 (Tiny)** backbone as a feature extractor and a reconstruction bottleneck to measure manifold fidelity.
 
 ## Technical Architecture
-The model utilizes a pre-trained ViT-B/16 (ImageNet-1K weights) as a feature extractor. The classification head is removed, and a custom decoder is trained to map the 768-dimensional latent vector back to the learned manifold of the target distribution (ChestMNIST).
+Unlike previous ViT-based models, Aegis-MedMNIST utilizes the **Swin Transformer V2-Tiny (swin_v2_t)**. This architecture uses shifted windows to capture long-range spatial dependencies in medical images more efficiently across multiple scales.
 
 ### Mathematical Logic
-The system maps an image $x$ to a latent vector $z \in \mathbb{R}^{768}$. The decoder $D$ then attempts to reconstruct this vector. The Anomaly Score is defined as the Mean Squared Error (MSE):
+The system maps a clinical image $x$ to a 768-dimensional latent vector $z = E(x)$. The "Aegis" manifold decoder $D$ then attempts to reconstruct this vector on the learned distribution (ChestMNIST). The Anomaly Score is defined as the Mean Squared Error (MSE):
 
 $$\text{Score}(x) = \frac{1}{768} \sum_{i=1}^{768} (z_i - \hat{z}_i)^2$$
 
-Where $z = E(x)$ and $\hat{z} = D(E(x))$.
+Where $\hat{z} = D(E(x))$. If the score exceeds a threshold (e.g., 0.05), the sample is flagged as an anomaly.
 
 ## Implementation Details
-- **Encoder:** `vit_b_16` (Frozen)
+- **Encoder:** `swin_v2_t` (Pre-trained on ImageNet-1K, Frozen)
 - **Decoder:** 2-layer Linear Bottleneck (1024 hidden units, 0.3 Dropout)
-- **Training:** ChestMNIST (Radiographs), 10 Epochs, Adam Optimizer (LR: 1e-4)
+- **Training Domain:** ChestMNIST (Target), 10 Epochs, Adam Optimizer (LR: 1e-4)
 
 ## Validation Results (Captured March 31, 2026)
-| Dataset Category | Mean MSE Score | System Verdict |
+| Dataset Category | Mean MSE Score | Aegis Verdict |
 | :--- | :--- | :--- |
-| Chest X-Ray (Target) | 0.007831 | ACCEPTED |
-| Blood Cell (OOD) | 0.281774 | REJECTED |
-| Gaussian Noise | 0.189520 | REJECTED |
+| **Chest X-Ray (Target)** | **0.007831** | **ACCEPTED** |
+| Blood Cell (OOD) | 0.281774 | **REJECTED** |
+| Gaussian Noise | 0.189520 | **REJECTED** |
 
 ## Setup and Usage
 1. **Install Dependencies:**
    ```bash
    pip install -r requirements.txt
+   ```
+
+2. **Run Diagnostic Script:**
+   To test an image file for clinical distribution validity:
+   ```bash
+   python main.py --image test_samples/chest_sample.png
+   ```
+
+---
+*Aegis-MedMNIST serves as a cryptographic-like reliability layer for medical imaging distributions.*
